@@ -1,0 +1,7 @@
+CREATE TABLE users (id BIGSERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'client', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE categories (id BIGSERIAL PRIMARY KEY, name TEXT NOT NULL, slug TEXT UNIQUE NOT NULL, parent_id BIGINT REFERENCES categories(id));
+CREATE TABLE products (id BIGSERIAL PRIMARY KEY, category_id BIGINT REFERENCES categories(id), name TEXT NOT NULL, description TEXT NOT NULL, price NUMERIC(10,2) NOT NULL CHECK(price >= 0), stock_quantity INTEGER NOT NULL DEFAULT 0, image_url TEXT NOT NULL DEFAULT '', is_active BOOLEAN NOT NULL DEFAULT true, region TEXT NOT NULL DEFAULT 'Сибирь');
+CREATE TABLE cart_items (id BIGSERIAL PRIMARY KEY, user_id BIGINT REFERENCES users(id), product_id BIGINT NOT NULL REFERENCES products(id), quantity INTEGER NOT NULL CHECK(quantity > 0), UNIQUE(user_id, product_id));
+CREATE TABLE orders (id BIGSERIAL PRIMARY KEY, user_id BIGINT REFERENCES users(id), total_amount NUMERIC(12,2) NOT NULL, status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','paid','shipped','delivered')), shipping_address TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE order_items (id BIGSERIAL PRIMARY KEY, order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE, product_id BIGINT NOT NULL REFERENCES products(id), price_at_purchase NUMERIC(10,2) NOT NULL, quantity INTEGER NOT NULL CHECK(quantity > 0));
+CREATE INDEX products_category_active ON products(category_id) WHERE is_active;
